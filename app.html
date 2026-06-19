@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenLife Pro — Приложение</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+  :root { --g1:#050e09; --g2:#0a2e1a; --g3:#0f4a28; --g4:#22c55e; --g5:#4ade80; --gold:#d4af6a; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;background:var(--g1);color:#e8f5e0;font-family:'Inter',sans-serif;overflow:hidden;}
+
+  /* Page transitions */
+  .page{display:none;animation:fadeIn .4s ease;}
+  .page.active{display:flex;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+  /* Auth page */
+  .auth-bg{background:radial-gradient(ellipse 70% 70% at 30% 30%,rgba(15,74,40,.5),transparent),radial-gradient(ellipse 50% 50% at 80% 70%,rgba(10,46,26,.4),transparent),var(--g1);min-height:100vh;display:flex;align-items:center;justify-content:center;}
+  .auth-card{background:rgba(10,46,26,.5);backdrop-filter:blur(30px);border:1px solid rgba(74,222,128,.15);border-radius:24px;padding:48px;width:440px;max-width:95vw;}
+  .input-field{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(74,222,128,.15);border-radius:12px;padding:14px 16px;color:#e8f5e0;font-size:14px;outline:none;transition:border-color .2s;}
+  .input-field:focus{border-color:rgba(74,222,128,.5);}
+  .btn-primary{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;padding:14px;border-radius:12px;font-weight:700;font-size:15px;border:none;cursor:pointer;transition:all .3s;box-shadow:0 0 24px rgba(34,197,94,.25);}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(34,197,94,.4);}
+  .btn-ghost{background:transparent;border:1px solid rgba(74,222,128,.2);color:rgba(232,245,224,.7);padding:10px 20px;border-radius:10px;font-size:13px;cursor:pointer;transition:all .2s;}
+  .btn-ghost:hover{border-color:rgba(74,222,128,.5);color:#4ade80;}
+  .role-btn{padding:14px 20px;border-radius:12px;border:1px solid rgba(74,222,128,.15);background:rgba(255,255,255,.03);cursor:pointer;transition:all .25s;text-align:left;color:#e8f5e0;}
+  .role-btn:hover,.role-btn.selected{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.1);}
+  .demo-role{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;}
+  .demo-pill{padding:6px 14px;border-radius:50px;font-size:12px;cursor:pointer;border:1px solid;transition:all .2s;}
+
+  /* App shell */
+  .app-shell{display:flex;height:100vh;width:100vw;overflow:hidden;}
+
+  /* Sidebar */
+  .sidebar{width:240px;min-width:240px;background:rgba(10,40,22,.8);backdrop-filter:blur(20px);border-right:1px solid rgba(74,222,128,.08);display:flex;flex-direction:column;padding:20px 0;transition:all .3s;}
+  .sidebar-logo{padding:0 20px 24px;border-bottom:1px solid rgba(74,222,128,.08);margin-bottom:16px;}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;margin:2px 8px;border-radius:10px;cursor:pointer;transition:all .2s;font-size:14px;color:rgba(232,245,224,.6);}
+  .nav-item:hover{background:rgba(34,197,94,.08);color:#e8f5e0;}
+  .nav-item.active{background:rgba(34,197,94,.15);color:#4ade80;font-weight:600;}
+  .nav-item .nav-icon{font-size:17px;min-width:22px;text-align:center;}
+  .nav-badge{margin-left:auto;background:rgba(34,197,94,.2);color:#4ade80;font-size:10px;font-weight:700;padding:2px 7px;border-radius:50px;}
+
+  /* Main content */
+  .main-area{flex:1;overflow-y:auto;background:var(--g1);}
+  .main-area::-webkit-scrollbar{width:4px;}
+  .main-area::-webkit-scrollbar-track{background:transparent;}
+  .main-area::-webkit-scrollbar-thumb{background:rgba(74,222,128,.2);border-radius:2px;}
+  .topbar{padding:20px 32px;border-bottom:1px solid rgba(74,222,128,.06);display:flex;align-items:center;justify-content:space-between;background:rgba(5,14,9,.5);backdrop-filter:blur(10px);position:sticky;top:0;z-index:10;}
+
+  /* Cards */
+  .glass-card{background:rgba(10,40,22,.5);backdrop-filter:blur(20px);border:1px solid rgba(74,222,128,.1);border-radius:16px;}
+  .stat-card-big{background:rgba(10,40,22,.5);border:1px solid rgba(74,222,128,.1);border-radius:16px;padding:24px;transition:transform .3s,border-color .3s;}
+  .stat-card-big:hover{transform:translateY(-3px);border-color:rgba(74,222,128,.25);}
+
+  /* Visit card */
+  .visit-card{background:rgba(10,40,22,.4);border:1px solid rgba(74,222,128,.08);border-radius:14px;padding:18px;margin-bottom:12px;transition:all .3s;cursor:pointer;}
+  .visit-card:hover{border-color:rgba(74,222,128,.2);background:rgba(10,40,22,.6);}
+
+  /* Plant card */
+  .plant-card{background:rgba(10,40,22,.4);border:1px solid rgba(74,222,128,.08);border-radius:14px;padding:18px;transition:all .3s;}
+  .plant-card:hover{border-color:rgba(74,222,128,.2);transform:translateY(-3px);}
+  .health-good{color:#4ade80;}
+  .health-warn{color:#fbbf24;}
+  .health-crit{color:#f87171;}
+
+  /* Badge */
+  .badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:600;}
+  .badge-green{background:rgba(34,197,94,.15);color:#4ade80;}
+  .badge-yellow{background:rgba(251,191,36,.15);color:#fbbf24;}
+  .badge-red{background:rgba(248,113,113,.15);color:#f87171;}
+  .badge-blue{background:rgba(59,130,246,.15);color:#93c5fd;}
+  .badge-purple{background:rgba(139,92,246,.15);color:#c4b5fd;}
+  .badge-gray{background:rgba(255,255,255,.08);color:rgba(232,245,224,.5);}
+
+  /* Table */
+  .data-table{width:100%;border-collapse:collapse;}
+  .data-table th{padding:12px 16px;text-align:left;font-size:12px;color:rgba(232,245,224,.4);font-weight:600;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid rgba(74,222,128,.08);}
+  .data-table td{padding:14px 16px;font-size:14px;border-bottom:1px solid rgba(74,222,128,.05);}
+  .data-table tr:hover td{background:rgba(34,197,94,.03);}
+
+  /* Kanban */
+  .kanban-col{flex:1;min-width:220px;}
+  .kanban-header{padding:12px 16px;border-radius:12px 12px 0 0;font-size:13px;font-weight:700;}
+  .kanban-body{min-height:300px;padding:8px;}
+  .kanban-card{background:rgba(10,40,22,.6);border:1px solid rgba(74,222,128,.08);border-radius:10px;padding:14px;margin-bottom:8px;cursor:grab;transition:all .25s;}
+  .kanban-card:hover{border-color:rgba(74,222,128,.2);transform:scale(1.02);}
+
+  /* Chart bar */
+  .bar-wrap{display:flex;align-items:flex-end;gap:12px;height:150px;padding:0 8px;}
+  .bar{flex:1;border-radius:6px 6px 0 0;transition:height .8s cubic-bezier(.34,1.56,.64,1);position:relative;}
+  .bar:hover::after{content:attr(data-val);position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:11px;color:#4ade80;white-space:nowrap;}
+  .bar-label{text-align:center;font-size:10px;color:rgba(232,245,224,.4);margin-top:6px;}
+
+  /* Chat */
+  .chat-bubble{max-width:75%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5;}
+  .chat-mine{background:rgba(34,197,94,.2);border-radius:14px 14px 4px 14px;margin-left:auto;}
+  .chat-other{background:rgba(255,255,255,.06);border-radius:14px 14px 14px 4px;}
+
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;}
+  .modal-box{background:#0a2e1a;border:1px solid rgba(74,222,128,.2);border-radius:20px;padding:32px;max-width:500px;width:95vw;animation:fadeIn .3s ease;}
+
+  /* Toggle */
+  .toggle-group{display:flex;background:rgba(255,255,255,.04);border:1px solid rgba(74,222,128,.08);border-radius:10px;padding:3px;}
+  .toggle-btn{flex:1;padding:8px 16px;border-radius:8px;border:none;background:transparent;color:rgba(232,245,224,.5);font-size:13px;cursor:pointer;transition:all .2s;}
+  .toggle-btn.active{background:rgba(34,197,94,.2);color:#4ade80;font-weight:600;}
+
+  /* Progress ring */
+  .ring-progress{transform:rotate(-90deg);}
+
+  /* Scrollbar for chat */
+  .chat-messages{overflow-y:auto;max-height:380px;}
+  .chat-messages::-webkit-scrollbar{width:3px;}
+  .chat-messages::-webkit-scrollbar-thumb{background:rgba(74,222,128,.2);border-radius:2px;}
+
+  /* Animations */
+  @keyframes slideIn{from{transform:translateX(-20px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+  .pulse{animation:pulse 2s infinite;}
+
+  /* Section label */
+  .sec-label{font-size:11px;font-weight:700;color:rgba(232,245,224,.3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="page-login" class="page active" style="width:100vw;height:100vh;">
+  <div class="auth-bg" style="width:100%;flex-direction:column;">
+    <div style="position:absolute;top:24px;left:32px;display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="window.location='/'">
+      <div style="width:32px;height:32px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:8px;display:flex;align-items:center;justify-content:center;">🌿</div>
+      <span style="font-weight:800;font-size:18px;">GreenLife<span style="color:#4ade80;">Pro</span></span>
+    </div>
+    <div class="auth-card">
+      <h2 style="font-size:26px;font-weight:800;margin-bottom:6px;">Добро пожаловать</h2>
+      <p style="font-size:14px;color:rgba(232,245,224,.5);margin-bottom:32px;">Войдите в свой аккаунт</p>
+      <div id="login-error" style="display:none;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:12px 16px;font-size:13px;color:#f87171;margin-bottom:16px;"></div>
+      <div style="margin-bottom:16px;">
+        <div class="sec-label">Email</div>
+        <input class="input-field" type="email" id="login-email" placeholder="email@example.com">
+      </div>
+      <div style="margin-bottom:28px;">
+        <div class="sec-label">Пароль</div>
+        <input class="input-field" type="password" id="login-password" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="doLogin()">Войти →</button>
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:rgba(232,245,224,.4);">
+        Нет аккаунта? <span style="color:#4ade80;cursor:pointer;" onclick="showPage('page-register')">Зарегистрироваться</span>
+      </div>
+      <!-- Demo logins -->
+      <div style="margin-top:28px;padding-top:24px;border-top:1px solid rgba(74,222,128,.08);">
+        <div style="font-size:11px;color:rgba(232,245,224,.3);text-align:center;margin-bottom:12px;letter-spacing:1px;">ДЕМО-ВХОД</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="demo-pill" style="background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.3);color:#4ade80;" onclick="demoLogin('client@flora.uz')">👤 Клиент</button>
+          <button class="demo-pill" style="background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.3);color:#93c5fd;" onclick="demoLogin('employee@flora.uz')">🌱 Садовник</button>
+          <button class="demo-pill" style="background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:#fbbf24;" onclick="demoLogin('agent@flora.uz')">🎯 Агент</button>
+          <button class="demo-pill" style="background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.3);color:#c4b5fd;" onclick="demoLogin('manager@flora.uz')">📊 Директор</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REGISTER PAGE ===== -->
+<div id="page-register" class="page" style="width:100vw;height:100vh;">
+  <div class="auth-bg" style="width:100%;flex-direction:column;">
+    <div class="auth-card">
+      <h2 style="font-size:26px;font-weight:800;margin-bottom:6px;">Создать аккаунт</h2>
+      <p style="font-size:14px;color:rgba(232,245,224,.5);margin-bottom:32px;">Начните уход за вашими растениями</p>
+      <div style="margin-bottom:14px;"><div class="sec-label">Имя</div><input class="input-field" type="text" id="reg-name" placeholder="Ваше имя"></div>
+      <div style="margin-bottom:14px;"><div class="sec-label">Email</div><input class="input-field" type="email" id="reg-email" placeholder="email@example.com"></div>
+      <div style="margin-bottom:14px;"><div class="sec-label">Телефон</div><input class="input-field" type="tel" id="reg-phone" placeholder="+998 90 123 45 67"></div>
+      <div style="margin-bottom:28px;"><div class="sec-label">Пароль</div><input class="input-field" type="password" id="reg-password" placeholder="Минимум 6 символов"></div>
+      <button class="btn-primary" style="width:100%;" onclick="doRegister()">Зарегистрироваться →</button>
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:rgba(232,245,224,.4);">
+        Уже есть аккаунт? <span style="color:#4ade80;cursor:pointer;" onclick="showPage('page-login')">Войти</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="page-app" class="page" style="width:100vw;height:100vh;">
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:30px;height:30px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;">🌿</div>
+          <span style="font-weight:800;font-size:15px;">GreenLife<span style="color:#4ade80;">Pro</span></span>
+        </div>
+        <div id="role-badge" style="margin-top:10px;font-size:11px;padding:3px 10px;border-radius:50px;display:inline-block;"></div>
+      </div>
+      <nav id="sidebar-nav" style="flex:1;overflow-y:auto;padding-bottom:16px;"></nav>
+      <div style="padding:12px 8px;border-top:1px solid rgba(74,222,128,.08);">
+        <div id="user-info" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;" onclick="logout()">
+          <div id="user-avatar" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;"></div>
+          <div style="flex:1;overflow:hidden;">
+            <div id="user-name" style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+            <div style="font-size:11px;color:rgba(232,245,224,.4);">Выйти</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-area" id="main-content">
+      <!-- Dynamic content loaded here -->
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let token = localStorage.getItem('glp_token');
+let currentUser = null;
+let currentSection = '';
+
+// ─── Auth ──────────────────────────────────────────────────────────────────
+async function apiCall(path, opts={}) {
+  const headers = {'Content-Type':'application/json'};
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API + path, {...opts, headers});
+  if (res.status === 401) { logout(); return null; }
+  return res.ok ? res.json() : null;
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const pw = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  const data = await fetch(API+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+  const json = await data.json();
+  if (json.token) { token = json.token; localStorage.setItem('glp_token',token); currentUser = json.user; initApp(); }
+  else { errEl.textContent = json.error || 'Ошибка входа'; errEl.style.display='block'; }
+}
+
+async function demoLogin(email) {
+  document.getElementById('login-email').value = email;
+  document.getElementById('login-password').value = '1234';
+  await doLogin();
+}
+
+async function doRegister() {
+  const name = document.getElementById('reg-name').value;
+  const email = document.getElementById('reg-email').value;
+  const phone = document.getElementById('reg-phone').value;
+  const password = document.getElementById('reg-password').value;
+  const data = await fetch(API+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email,phone,password})});
+  const json = await data.json();
+  if (json.token) { token = json.token; localStorage.setItem('glp_token',token); currentUser = json.user; initApp(); }
+}
+
+function logout() {
+  localStorage.removeItem('glp_token');
+  token = null; currentUser = null;
+  showPage('page-login');
+}
+
+// ─── App Init ─────────────────────────────────────────────────────────────
+async function initApp() {
+  if (!token) { showPage('page-login'); return; }
+  if (!currentUser) {
+    currentUser = await apiCall('/api/auth/me');
+    if (!currentUser) return;
+  }
+  showPage('page-app');
+  setupSidebar();
+  loadSection(defaultSection());
+}
+
+function defaultSection() {
+  const r = currentUser.role;
+  if (r === 'client') return 'c-dashboard';
+  if (r === 'employee') return 'e-schedule';
+  if (r === 'agent') return 'a-leads';
+  if (r === 'manager') return 'm-analytics';
+  return 'c-dashboard';
+}
+
+const roleColors = {client:'rgba(34,197,94,.2)',employee:'rgba(59,130,246,.2)',agent:'rgba(245,158,11,.2)',manager:'rgba(139,92,246,.2)'};
+const roleTextColors = {client:'#4ade80',employee:'#93c5fd',agent:'#fbbf24',manager:'#c4b5fd'};
+const roleLabels = {client:'Клиент',employee:'Садовник',agent:'Агент',manager:'Директор'};
+const roleAvatarColors = {
+  client:'linear-gradient(135deg,#22c55e,#16a34a)',
+  employee:'linear-gradient(135deg,#3b82f6,#1d4ed8)',
+  agent:'linear-gradient(135deg,#f59e0b,#d97706)',
+  manager:'linear-gradient(135deg,#8b5cf6,#6d28d9)'
+};
+
+function setupSidebar() {
+  const r = currentUser.role;
+  document.getElementById('role-badge').textContent = roleLabels[r];
+  document.getElementById('role-badge').style.cssText += `;background:${roleColors[r]};color:${roleTextColors[r]};`;
+  document.getElementById('user-name').textContent = currentUser.name;
+  const av = document.getElementById('user-avatar');
+  av.style.background = roleAvatarColors[r];
+  av.textContent = currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+
+  const navs = {
+    client: [
+      {id:'c-dashboard',icon:'🏠',label:'Главная'},
+      {id:'c-plants',icon:'🌿',label:'Мои растения'},
+      {id:'c-visits',icon:'📅',label:'Визиты'},
+      {id:'c-messages',icon:'💬',label:'Сообщения',badge:'!'},
+      {id:'c-subscription',icon:'💳',label:'Подписка'},
+    ],
+    employee: [
+      {id:'e-schedule',icon:'📅',label:'Расписание'},
+      {id:'e-clients',icon:'👥',label:'Мои клиенты'},
+      {id:'e-reports',icon:'📸',label:'Отчёты'},
+    ],
+    agent: [
+      {id:'a-leads',icon:'🎯',label:'Лиды'},
+      {id:'a-stats',icon:'📊',label:'Моя статистика'},
+    ],
+    manager: [
+      {id:'m-analytics',icon:'📊',label:'Аналитика'},
+      {id:'m-clients',icon:'👥',label:'Клиенты'},
+      {id:'m-employees',icon:'🌱',label:'Сотрудники'},
+      {id:'m-agents',icon:'🎯',label:'Агенты'},
+      {id:'m-visits',icon:'📅',label:'Визиты'},
+      {id:'m-payments',icon:'💰',label:'Финансы'},
+      {id:'m-add-user',icon:'➕',label:'Добавить'},
+    ],
+  };
+  const items = navs[r] || [];
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = items.map(item => `
+    <div class="nav-item" id="nav-${item.id}" onclick="loadSection('${item.id}')">
+      <span class="nav-icon">${item.icon}</span>
+      <span>${item.label}</span>
+      ${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}
+    </div>
+  `).join('');
+}
+
+function setActiveNav(id) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const el = document.getElementById('nav-'+id);
+  if (el) el.classList.add('active');
+  currentSection = id;
+}
+
+function loadSection(id) {
+  setActiveNav(id);
+  const sections = {
+    'c-dashboard': clientDashboard,
+    'c-plants': clientPlants,
+    'c-visits': clientVisits,
+    'c-messages': clientMessages,
+    'c-subscription': clientSubscription,
+    'e-schedule': employeeSchedule,
+    'e-clients': employeeClients,
+    'e-reports': employeeReports,
+    'a-leads': agentLeads,
+    'a-stats': agentStats,
+    'm-analytics': managerAnalytics,
+    'm-clients': () => managerUsers('client'),
+    'm-employees': () => managerUsers('employee'),
+    'm-agents': () => managerUsers('agent'),
+    'm-visits': managerVisits,
+    'm-payments': managerPayments,
+    'm-add-user': managerAddUser,
+  };
+  if (sections[id]) sections[id]();
+}
+
+function setContent(html) {
+  const el = document.getElementById('main-content');
+  el.innerHTML = html;
+  el.scrollTop = 0;
+}
+
+function topbar(title, subtitle='') {
+  return `<div class="topbar">
+    <div>
+      <div style="font-size:20px;font-weight:800;">${title}</div>
+      ${subtitle ? `<div style="font-size:13px;color:rgba(232,245,224,.4);margin-top:2px;">${subtitle}</div>` : ''}
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:34px;height:34px;background:${roleAvatarColors[currentUser.role]};border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">
+        ${currentUser.name.split(' ').map(w=>w[0]).join('').slice(0,2)}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ─── CLIENT SECTIONS ───────────────────────────────────────────────────────
+async function clientDashboard() {
+  setContent(topbar('Главная','Обзор вашего аккаунта') + '<div style="padding:32px;display:grid;gap:24px;"><div style="display:flex;align-items:center;justify-content:center;gap:12px;"><div class="pulse" style="color:rgba(74,222,128,.5);">⟳</div><span style="color:rgba(232,245,224,.4);">Загрузка...</span></div></div>');
+  const d = await apiCall('/api/client/dashboard');
+  if (!d) return;
+  const sub = d.subscription;
+  const planNames = {light:'Лайт',standard:'Стандарт',max:'Макс'};
+  const nextVisit = d.upcoming_visits[0];
+  const html = `
+  ${topbar('Главная','Добро пожаловать, '+currentUser.name.split(' ')[0]+'!')}
+  <div style="padding:32px;display:grid;gap:24px;">
+    <!-- Stats row -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+      <div class="stat-card-big">
+        <div style="font-size:28px;margin-bottom:8px;">🌿</div>
+        <div style="font-size:32px;font-weight:900;color:#4ade80;">${d.plants.length}</div>
+        <div style="font-size:13px;color:rgba(232,245,224,.5);">Растений</div>
+      </div>
+      <div class="stat-card-big">
+        <div style="font-size:28px;margin-bottom:8px;">📅</div>
+        <div style="font-size:32px;font-weight:900;color:#4ade80;">${nextVisit ? fmtDate(nextVisit.scheduled_date) : '—'}</div>
+        <div style="font-size:13px;color:rgba(232,245,224,.5);">Следующий визит</div>
+      </div>
+      <div class="stat-card-big">
+        <div style="font-size:28px;margin-bottom:8px;">📸</div>
+        <div style="font-size:32px;font-weight:900;color:#4ade80;">${d.recent_visits.length}</div>
+        <div style="font-size:13px;color:rgba(232,245,224,.5);">Отчётов</div>
+      </div>
+      <div class="stat-card-big">
+        <div style="font-size:28px;margin-bottom:8px;">💬</div>
+        <div style="font-size:32px;font-weight:900;color:${d.unread_messages?'#fbbf24':'#4ade80'};">${d.unread_messages || '0'}</div>
+        <div style="font-size:13px;color:rgba(232,245,224,.5);">Новых сообщений</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <!-- Subscription card -->
+      <div class="glass-card" style="padding:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+          <div>
+            <div class="sec-label">Ваша подписка</div>
+            <div style="font-size:22px;font-weight:800;">${sub ? planNames[sub.plan] : 'Нет подписки'}</div>
+          </div>
+          <span class="badge ${sub?.status==='active'?'badge-green':'badge-gray'}">${sub?.status==='active'?'Активна':'—'}</span>
+        </div>
+        ${sub ? `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+          <div style="background:rgba(255,255,255,.04);padding:12px;border-radius:10px;">
+            <div style="font-size:11px;color:rgba(232,245,224,.4);">Стоимость</div>
+            <div style="font-size:16px;font-weight:700;margin-top:4px;">${(sub.price/1000).toFixed(0)} 000 сум</div>
+          </div>
+          <div style="background:rgba(255,255,255,.04);padding:12px;border-radius:10px;">
+            <div style="font-size:11px;color:rgba(232,245,224,.4);">Визитов/мес</div>
+            <div style="font-size:16px;font-weight:700;margin-top:4px;">${sub.visits_per_month}</div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:rgba(232,245,224,.5);"><span style="color:#4ade80;">📍</span> ${sub.address||'Адрес не указан'}</div>
+        ` : '<div style="font-size:14px;color:rgba(232,245,224,.4);">Подключите подписку для ухода за растениями</div>'}
+      </div>
+
+      <!-- Upcoming visits -->
+      <div class="glass-card" style="padding:24px;">
+        <div class="sec-label">Ближайшие визиты</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:16px;">Расписание</div>
+        ${d.upcoming_visits.length === 0 ? '<div style="font-size:14px;color:rgba(232,245,224,.4);padding:20px 0;">Нет запланированных визитов</div>' :
+          d.upcoming_visits.map(v=>`
+          <div class="visit-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:14px;font-weight:600;">📅 ${fmtDateTime(v.scheduled_date)}</div>
+                <div style="font-size:12px;color:rgba(232,245,224,.4);margin-top:3px;">Садовник: ${v.employee_name||'Назначается'}</div>
+              </div>
+              <span class="badge badge-blue">Запланирован</span>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Plants grid -->
+    <div class="glass-card" style="padding:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <div><div class="sec-label">Растения</div><div style="font-size:18px;font-weight:800;">Мои питомцы</div></div>
+        <button class="btn-ghost" onclick="loadSection('c-plants')">Все растения →</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;">
+        ${d.plants.slice(0,3).map(p=>`
+        <div class="plant-card">
+          <div style="font-size:28px;margin-bottom:10px;">${plantEmoji(p.species)}</div>
+          <div style="font-size:14px;font-weight:700;">${p.name}</div>
+          <div style="font-size:12px;color:rgba(232,245,224,.4);margin-bottom:10px;">${p.species||''}</div>
+          <div style="font-size:11px;color:rgba(232,245,224,.3);margin-bottom:6px;">📍 ${p.location||'—'}</div>
+          <span class="badge ${healthBadge(p.health_status)}">${healthLabel(p.health_status)}</span>
+        </div>`).join('')}
+        ${d.plants.length === 0 ? '<div style="color:rgba(232,245,224,.4);font-size:14px;">Добавьте первое растение</div>' : ''}
+      </div>
+    </div>
+
+    <!-- Recent reports -->
+    ${d.recent_visits.length > 0 ? `
+    <div class="glass-card" style="padding:24px;">
+      <div class="sec-label">Последние отчёты</div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:16px;">Фотоотчёты</div>
+      ${d.recent_visits.map(v=>`
+      <div style="display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid rgba(74,222,128,.06);">
+        ${v.photos&&v.photos[0] ? `<img src="${v.photos[0]}" style="width:64px;height:64px;object-fit:cover;border-radius:10px;">` : '<div style="width:64px;height:64px;background:rgba(74,222,128,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;">📸</div>'}
+        <div style="flex:1;">
+          <div style="font-size:14px;font-weight:600;">${fmtDate(v.completed_date||v.scheduled_date)}</div>
+          <div style="font-size:13px;color:rgba(232,245,224,.5);margin-top:4px;">${v.work_done||'—'}</div>
+          ${v.recommendations ? `<div style="font-size:12px;color:#4ade80;margin-top:6px;">💡 ${v.recommendations}</div>` : ''}
+        </div>
+        ${v.rating ? `<div style="color:#fbbf24;font-size:13px;">${'★'.repeat(v.rating)}</div>` : ''}
+      </div>`).join('')}
+    </div>` : ''}
+  </div>`;
+  setContent(html);
+}
+
+async function clientPlants() {
+  const plants = await apiCall('/api/client/plants');
+  const html = `
+  ${topbar('Мои растения','Здоровье и уход')}
+  <div style="padding:32px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <div style="font-size:22px;font-weight:800;">${plants?.length||0} растений</div>
+      <button class="btn-primary" onclick="addPlantModal()">+ Добавить растение</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+      ${(plants||[]).map(p=>`
+      <div class="plant-card glass-card" style="padding:24px;">
+        <div style="font-size:48px;text-align:center;margin-bottom:16px;">${plantEmoji(p.species)}</div>
+        <div style="font-size:16px;font-weight:800;margin-bottom:4px;">${p.name}</div>
+        <div style="font-size:13px;color:rgba(232,245,224,.4);margin-bottom:4px;font-style:italic;">${p.species||'Вид не указан'}</div>
+        <div style="font-size:12px;color:rgba(232,245,224,.4);margin-bottom:14px;">📍 ${p.location||'—'}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <span class="badge ${healthBadge(p.health_status)}">${healthLabel(p.health_status)}</span>
+        </div>
+        <div style="border-top:1px solid rgba(74,222,128,.08);padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div style="text-align:center;background:rgba(255,255,255,.04);padding:8px;border-radius:8px;">
+            <div style="font-size:10px;color:rgba(232,245,224,.3);">Полив</div>
+            <div style="font-size:12px;font-weight:600;margin-top:2px;">${p.last_watered ? daysAgo(p.last_watered)+' дн.' : '—'}</div>
+          </div>
+          <div style="text-align:center;background:rgba(255,255,255,.04);padding:8px;border-radius:8px;">
+            <div style="font-size:10px;color:rgba(232,245,224,.3);">Удобрение</div>
+            <div style="font-size:12px;font-weight:600;margin-top:2px;">${p.last_fertilized ? daysAgo(p.last_fertilized)+' дн.' : '—'}</div>
+          </div>
+        </div>
+        ${p.notes ? `<div style="font-size:12px;color:rgba(232,245,224,.4);margin-top:12px;">${p.notes}</div>` : ''}
+      </div>`).join('')}
+      <div class="plant-card glass-card" style="padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;cursor:pointer;border-style:dashed;" onclick="addPlantModal()">
+        <div style="font-size:32px;color:rgba(74,222,128,.3);margin-bottom:8px;">+</div>
+        <div style="font-size:14px;color:rgba(232,245,224,.3);">Добавить растение</div>
+      </div>
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+function addPlantModal() {
+  document.body.insertAdjacentHTML('beforeend',`
+  <div class="modal-bg" id="add-plant-modal" onclick="if(event.target===this)this.remove()">
+    <div class="modal-box">
+      <h3 style="font-size:20px;font-weight:800;margin-bottom:24px;">🌱 Добавить растение</h3>
+      <div style="margin-bottom:14px;"><div class="sec-label">Название</div><input class="input-field" id="mp-name" placeholder="Мой Фикус"></div>
+      <div style="margin-bottom:14px;"><div class="sec-label">Вид</div><input class="input-field" id="mp-species" placeholder="Ficus lyrata"></div>
+      <div style="margin-bottom:14px;"><div class="sec-label">Расположение</div><input class="input-field" id="mp-loc" placeholder="Гостиная, окно"></div>
+      <div style="margin-bottom:24px;"><div class="sec-label">Заметки</div><input class="input-field" id="mp-notes" placeholder="Любит тень..."></div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn-ghost" onclick="document.getElementById('add-plant-modal').remove()">Отмена</button>
+        <button class="btn-primary" style="flex:1;" onclick="savePlant()">Добавить →</button>
+      </div>
+    </div>
+  </div>`);
+}
+
+async function savePlant() {
+  const data = {name:$('mp-name').value,species:$('mp-species').value,location:$('mp-loc').value,notes:$('mp-notes').value};
+  await apiCall('/api/client/plants',{method:'POST',body:JSON.stringify(data)});
+  document.getElementById('add-plant-modal').remove();
+  clientPlants();
+}
+
+async function clientVisits() {
+  const visits = await apiCall('/api/client/visits');
+  const html = `
+  ${topbar('Визиты','История и расписание')}
+  <div style="padding:32px;">
+    <div style="display:grid;gap:14px;">
+      ${(visits||[]).map(v=>`
+      <div class="visit-card glass-card" style="padding:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <span style="font-size:18px;">${v.status==='completed'?'✅':'📅'}</span>
+              <div style="font-size:15px;font-weight:700;">${fmtDateTime(v.scheduled_date)}</div>
+              <span class="badge ${v.status==='completed'?'badge-green':v.status==='cancelled'?'badge-red':'badge-blue'}">${statusLabel(v.status)}</span>
+            </div>
+            <div style="font-size:13px;color:rgba(232,245,224,.5);">Садовник: ${v.employee_name||'Не назначен'}</div>
+            ${v.work_done?`<div style="font-size:13px;color:rgba(232,245,224,.7);margin-top:8px;">✂️ ${v.work_done}</div>`:''}
+            ${v.recommendations?`<div style="font-size:12px;color:#4ade80;margin-top:6px;">💡 ${v.recommendations}</div>`:''}
+          </div>
+          <div style="display:flex;gap:8px;flex-direction:column;align-items:flex-end;">
+            ${v.rating?`<div style="color:#fbbf24;">${'★'.repeat(v.rating)}</div>`:''}
+            ${v.photos&&v.photos.length?`<img src="${v.photos[0]}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;">`:''}
+          </div>
+        </div>
+      </div>`).join('')}
+      ${!visits?.length?'<div style="text-align:center;padding:60px;color:rgba(232,245,224,.3);">Визитов пока нет</div>':''}
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+async function clientMessages() {
+  const msgs = await apiCall('/api/client/messages');
+  document.querySelector('.nav-badge') && (document.querySelector('.nav-badge').textContent='');
+  const html = `
+  ${topbar('Сообщения','Чат с командой')}
+  <div style="padding:32px;max-width:700px;margin:0 auto;">
+    <div class="glass-card" style="display:flex;flex-direction:column;height:calc(100vh - 160px);">
+      <div style="padding:20px;border-bottom:1px solid rgba(74,222,128,.08);">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:50%;display:flex;align-items:center;justify-content:center;">🌱</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;">Команда GreenLife Pro</div>
+            <div style="font-size:12px;color:#4ade80;display:flex;align-items:center;gap:4px;"><span class="pulse">●</span> Онлайн</div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-messages" style="flex:1;padding:20px;display:flex;flex-direction:column;gap:12px;" id="chat-msgs">
+        ${(msgs||[]).map(m=>`
+        <div style="display:flex;flex-direction:column;align-items:${m.from_id===currentUser.id?'flex-end':'flex-start'};">
+          ${m.from_id!==currentUser.id?`<div style="font-size:10px;color:rgba(232,245,224,.3);margin-bottom:3px;">${m.sender_name}</div>`:''}
+          <div class="chat-bubble ${m.from_id===currentUser.id?'chat-mine':'chat-other'}">${m.content}</div>
+          <div style="font-size:10px;color:rgba(232,245,224,.25);margin-top:2px;">${fmtTime(m.created_at)}</div>
+        </div>`).join('')}
+      </div>
+      <div style="padding:16px;border-top:1px solid rgba(74,222,128,.08);display:flex;gap:10px;">
+        <input class="input-field" id="chat-input" placeholder="Написать сообщение..." style="flex:1;" onkeydown="if(event.key==='Enter')sendMsg()">
+        <button class="btn-primary" onclick="sendMsg()" style="padding:12px 20px;">→</button>
+      </div>
+    </div>
+  </div>`;
+  setContent(html);
+  const cm = document.getElementById('chat-msgs');
+  if (cm) cm.scrollTop = cm.scrollHeight;
+}
+
+async function sendMsg() {
+  const input = document.getElementById('chat-input');
+  const content = input.value.trim();
+  if (!content) return;
+  input.value = '';
+  // Find employee to send to (simplified: send to first employee in conversations)
+  const msgs = await apiCall('/api/client/messages');
+  const otherIds = msgs?.map(m=>m.from_id===currentUser.id?m.to_id:m.from_id).filter(id=>id!==currentUser.id);
+  const toId = otherIds?.[0] || 2; // fallback to employee id=2
+  await apiCall('/api/client/messages',{method:'POST',body:JSON.stringify({to_id:toId,content})});
+  clientMessages();
+}
+
+async function clientSubscription() {
+  const sub = await apiCall('/api/client/subscription');
+  const planNames = {light:'Лайт',standard:'Стандарт',max:'Макс'};
+  const planDescs = {light:'Базовый уход для небольшой коллекции растений.',standard:'Идеальный баланс для большинства домов и офисов.',max:'Максимальный уход без ограничений.'};
+  const html = `
+  ${topbar('Подписка','Управление тарифом')}
+  <div style="padding:32px;max-width:800px;">
+    ${sub ? `
+    <div class="glass-card" style="padding:32px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;">
+        <div>
+          <div class="sec-label">Текущий тариф</div>
+          <div style="font-size:28px;font-weight:900;">${planNames[sub.plan]}</div>
+          <div style="font-size:14px;color:rgba(232,245,224,.5);margin-top:4px;">${planDescs[sub.plan]}</div>
+        </div>
+        <span class="badge ${sub.status==='active'?'badge-green':sub.status==='paused'?'badge-yellow':'badge-red'}">${sub.status==='active'?'Активна':sub.status==='paused'?'На паузе':'Отменена'}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px;">
+        <div style="background:rgba(255,255,255,.04);padding:18px;border-radius:12px;text-align:center;">
+          <div style="font-size:11px;color:rgba(232,245,224,.4);margin-bottom:6px;">Стоимость</div>
+          <div style="font-size:22px;font-weight:800;color:#4ade80;">${(sub.price/1000).toFixed(0)} 000</div>
+          <div style="font-size:11px;color:rgba(232,245,224,.4);">сум/мес</div>
+        </div>
+        <div style="background:rgba(255,255,255,.04);padding:18px;border-radius:12px;text-align:center;">
+          <div style="font-size:11px;color:rgba(232,245,224,.4);margin-bottom:6px;">Визитов в месяц</div>
+          <div style="font-size:22px;font-weight:800;color:#4ade80;">${sub.visits_per_month}</div>
+          <div style="font-size:11px;color:rgba(232,245,224,.4);">визита</div>
+        </div>
+        <div style="background:rgba(255,255,255,.04);padding:18px;border-radius:12px;text-align:center;">
+          <div style="font-size:11px;color:rgba(232,245,224,.4);margin-bottom:6px;">Адрес</div>
+          <div style="font-size:13px;font-weight:600;">${sub.address||'Не указан'}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;">
+        ${sub.status==='active' ? `<button class="btn-ghost" onclick="pauseSub()">⏸ Поставить на паузу</button>` : `<button class="btn-primary" onclick="resumeSub()">▶ Возобновить</button>`}
+        <button class="btn-ghost" style="color:rgba(248,113,113,.7);border-color:rgba(248,113,113,.2);" onclick="cancelSub()">✕ Отменить подписку</button>
+      </div>
+    </div>` : '<div class="glass-card" style="padding:32px;text-align:center;"><div style="font-size:48px;margin-bottom:16px;">🌱</div><div style="font-size:18px;font-weight:700;">Нет активной подписки</div><div style="color:rgba(232,245,224,.5);margin:12px 0 24px;">Подключите подписку для ухода за растениями</div><button class="btn-primary" onclick="choosePlanModal()">Выбрать тариф →</button></div>'}
+  </div>`;
+  setContent(html);
+}
+
+async function pauseSub() { await apiCall('/api/client/subscription',{method:'PUT',body:JSON.stringify({status:'paused'})}); clientSubscription(); }
+async function resumeSub() { await apiCall('/api/client/subscription',{method:'PUT',body:JSON.stringify({status:'active'})}); clientSubscription(); }
+async function cancelSub() { if(confirm('Отменить подписку?')) { await apiCall('/api/client/subscription',{method:'PUT',body:JSON.stringify({status:'cancelled'})}); clientSubscription(); } }
+
+// ─── EMPLOYEE SECTIONS ─────────────────────────────────────────────────────
+async function employeeSchedule() {
+  const visits = await apiCall('/api/employee/schedule');
+  const today = new Date().toDateString();
+  const upcoming = (visits||[]).filter(v=>v.status==='scheduled');
+  const done = (visits||[]).filter(v=>v.status==='completed').slice(0,5);
+  const html = `
+  ${topbar('Расписание','Ваш рабочий день')}
+  <div style="padding:32px;display:grid;gap:20px;">
+    <!-- Today summary -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">📅</div><div style="font-size:32px;font-weight:900;color:#93c5fd;">${upcoming.length}</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Запланировано</div></div>
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">✅</div><div style="font-size:32px;font-weight:900;color:#4ade80;">${done.length}</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Выполнено</div></div>
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">👥</div><div style="font-size:32px;font-weight:900;color:#fbbf24;">${[...new Set((visits||[]).map(v=>v.client_id))].length}</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Клиентов</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="glass-card" style="padding:24px;">
+        <div class="sec-label">Предстоящие визиты</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:16px;">К выполнению</div>
+        ${upcoming.map(v=>`
+        <div class="visit-card" style="padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+            <div>
+              <div style="font-size:14px;font-weight:700;">${v.client_name}</div>
+              <div style="font-size:12px;color:rgba(232,245,224,.4);">${fmtDateTime(v.scheduled_date)}</div>
+            </div>
+            <button class="btn-primary" style="padding:6px 14px;font-size:12px;" onclick="completeVisitModal(${v.id},'${v.client_name}')">Выполнить</button>
+          </div>
+        </div>`).join('')}
+        ${!upcoming.length?'<div style="color:rgba(232,245,224,.3);font-size:14px;padding:20px 0;">Нет предстоящих визитов</div>':''}
+      </div>
+      <div class="glass-card" style="padding:24px;">
+        <div class="sec-label">История</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:16px;">Выполненные</div>
+        ${done.map(v=>`
+        <div style="padding:12px 0;border-bottom:1px solid rgba(74,222,128,.06);">
+          <div style="display:flex;justify-content:space-between;">
+            <div style="font-size:13px;font-weight:600;">${v.client_name}</div>
+            <span class="badge badge-green">Готово</span>
+          </div>
+          <div style="font-size:12px;color:rgba(232,245,224,.4);margin-top:3px;">${fmtDate(v.completed_date)}</div>
+        </div>`).join('')}
+        ${!done.length?'<div style="color:rgba(232,245,224,.3);font-size:14px;padding:20px 0;">Нет выполненных визитов</div>':''}
+      </div>
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+function completeVisitModal(visitId, clientName) {
+  document.body.insertAdjacentHTML('beforeend',`
+  <div class="modal-bg" id="cv-modal" onclick="if(event.target===this)this.remove()">
+    <div class="modal-box" style="max-width:560px;">
+      <h3 style="font-size:20px;font-weight:800;margin-bottom:4px;">✅ Закрыть визит</h3>
+      <p style="font-size:13px;color:rgba(232,245,224,.5);margin-bottom:24px;">Клиент: ${clientName}</p>
+      <div style="margin-bottom:14px;"><div class="sec-label">Выполненные работы</div>
+        <textarea class="input-field" id="cv-work" rows="3" placeholder="Полив, удобрение, обрезка..." style="resize:none;"></textarea></div>
+      <div style="margin-bottom:24px;"><div class="sec-label">Рекомендации клиенту</div>
+        <textarea class="input-field" id="cv-recs" rows="2" placeholder="Увеличить полив, переставить к окну..." style="resize:none;"></textarea></div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn-ghost" onclick="document.getElementById('cv-modal').remove()">Отмена</button>
+        <button class="btn-primary" style="flex:1;" onclick="submitVisit(${visitId})">Сохранить и закрыть →</button>
+      </div>
+    </div>
+  </div>`);
+}
+
+async function submitVisit(id) {
+  const work_done = document.getElementById('cv-work').value;
+  const recommendations = document.getElementById('cv-recs').value;
+  const photos = ['https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400'];
+  await apiCall(`/api/employee/visits/${id}/complete`,{method:'PUT',body:JSON.stringify({work_done,recommendations,photos})});
+  document.getElementById('cv-modal').remove();
+  employeeSchedule();
+}
+
+async function employeeClients() {
+  const clients = await apiCall('/api/employee/clients');
+  const planNames = {light:'Лайт',standard:'Стандарт',max:'Макс'};
+  const html = `
+  ${topbar('Клиенты','Ваши подопечные')}
+  <div style="padding:32px;">
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;">
+      ${(clients||[]).map(c=>`
+      <div class="glass-card" style="padding:24px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+          <div style="width:44px;height:44px;background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;">${c.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+          <div>
+            <div style="font-size:15px;font-weight:700;">${c.name}</div>
+            <div style="font-size:12px;color:rgba(232,245,224,.4);">${c.phone||c.email||''}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="background:rgba(255,255,255,.04);padding:10px;border-radius:8px;text-align:center;">
+            <div style="font-size:10px;color:rgba(232,245,224,.4);">Тариф</div>
+            <div style="font-size:13px;font-weight:700;margin-top:3px;">${c.subscription?planNames[c.subscription.plan]:'—'}</div>
+          </div>
+          <div style="background:rgba(255,255,255,.04);padding:10px;border-radius:8px;text-align:center;">
+            <div style="font-size:10px;color:rgba(232,245,224,.4);">Растений</div>
+            <div style="font-size:13px;font-weight:700;margin-top:3px;">${c.plants_count}</div>
+          </div>
+        </div>
+        ${c.subscription?.address?`<div style="font-size:12px;color:rgba(232,245,224,.4);margin-top:12px;">📍 ${c.subscription.address}</div>`:''}
+      </div>`).join('')}
+      ${!clients?.length?'<div style="color:rgba(232,245,224,.3);font-size:14px;">Нет назначенных клиентов</div>':''}
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+async function employeeReports() {
+  const visits = await apiCall('/api/employee/schedule');
+  const completed = (visits||[]).filter(v=>v.status==='completed');
+  const html = `
+  ${topbar('Отчёты','Фотоотчёты по визитам')}
+  <div style="padding:32px;display:grid;gap:16px;">
+    ${completed.map(v=>`
+    <div class="glass-card" style="padding:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div>
+          <div style="font-size:15px;font-weight:700;">${v.client_name}</div>
+          <div style="font-size:13px;color:rgba(232,245,224,.4);">${fmtDateTime(v.completed_date)}</div>
+        </div>
+        <span class="badge badge-green">Выполнен</span>
+      </div>
+      ${v.work_done?`<div style="font-size:13px;color:rgba(232,245,224,.7);margin-bottom:8px;">✂️ ${v.work_done}</div>`:''}
+      ${v.recommendations?`<div style="font-size:12px;color:#4ade80;margin-bottom:12px;">💡 ${v.recommendations}</div>`:''}
+      ${v.photos?.length?`<div style="display:flex;gap:8px;">${v.photos.map(p=>`<img src="${p}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;">`).join('')}</div>`:''}
+    </div>`).join('')}
+    ${!completed.length?'<div style="text-align:center;padding:60px;color:rgba(232,245,224,.3);">Нет завершённых визитов</div>':''}
+  </div>`;
+  setContent(html);
+}
+
+// ─── AGENT SECTIONS ────────────────────────────────────────────────────────
+async function agentLeads() {
+  const leads = await apiCall('/api/agent/leads');
+  const statuses = ['new','contacted','interested','converted','lost'];
+  const statusMap = {new:{label:'Новый',color:'badge-blue'},contacted:{label:'Контакт',color:'badge-yellow'},interested:{label:'Интерес',color:'badge-purple'},converted:{label:'Клиент',color:'badge-green'},lost:{label:'Потерян',color:'badge-red'}};
+  const planNames = {light:'Лайт',standard:'Стандарт',max:'Макс'};
+  const html = `
+  ${topbar('Лиды','Воронка продаж')}
+  <div style="padding:32px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <div style="font-size:22px;font-weight:800;">${leads?.length||0} лидов</div>
+      <button class="btn-primary" onclick="addLeadModal()">+ Новый лид</button>
+    </div>
+    <!-- Kanban -->
+    <div style="display:flex;gap:16px;overflow-x:auto;padding-bottom:16px;">
+      ${statuses.map(s=>`
+      <div class="kanban-col" style="min-width:220px;">
+        <div class="kanban-header" style="background:rgba(255,255,255,.04);color:rgba(232,245,224,.7);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>${statusMap[s].label}</span>
+            <span class="badge ${statusMap[s].color}">${(leads||[]).filter(l=>l.status===s).length}</span>
+          </div>
+        </div>
+        <div class="kanban-body">
+          ${(leads||[]).filter(l=>l.status===s).map(l=>`
+          <div class="kanban-card" onclick="editLeadModal(${JSON.stringify(l).replace(/"/g,'&quot;')})">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px;">${l.name}</div>
+            <div style="font-size:11px;color:rgba(232,245,224,.4);margin-bottom:8px;">${l.phone||l.email||'—'}</div>
+            ${l.interested_plan?`<span class="badge badge-green" style="font-size:10px;">${planNames[l.interested_plan]}</span>`:''}
+            <div style="font-size:10px;color:rgba(232,245,224,.3);margin-top:8px;">${fmtDate(l.created_at)}</div>
+            <div style="font-size:10px;color:rgba(232,245,224,.4);margin-top:4px;">${l.source||''}</div>
+          </div>`).join('')}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+function addLeadModal() {
+  document.body.insertAdjacentHTML('beforeend',`
+  <div class="modal-bg" id="add-lead-modal" onclick="if(event.target===this)this.remove()">
+    <div class="modal-box">
+      <h3 style="font-size:20px;font-weight:800;margin-bottom:24px;">🎯 Новый лид</h3>
+      <div style="margin-bottom:14px;"><div class="sec-label">Имя / Компания</div><input class="input-field" id="al-name" placeholder="Марина Иванова"></div>
+      <div style="margin-bottom:14px;"><div class="sec-label">Телефон</div><input class="input-field" id="al-phone" placeholder="+998 90 123 45 67"></div>
+      <div style="margin-bottom:14px;"><div class="sec-label">Email</div><input class="input-field" id="al-email" placeholder="email@example.com"></div>
+      <div style="margin-bottom:14px;">
+        <div class="sec-label">Источник</div>
+        <select class="input-field" id="al-source">
+          <option value="instagram">Instagram</option>
+          <option value="website">Сайт</option>
+          <option value="referral">Рекомендация</option>
+          <option value="cold_call">Холодный звонок</option>
+          <option value="telegram">Telegram</option>
+        </select>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div class="sec-label">Интересующий тариф</div>
+        <select class="input-field" id="al-plan">
+          <option value="">Не указан</option>
+          <option value="light">Лайт</option>
+          <option value="standard">Стандарт</option>
+          <option value="max">Макс</option>
+        </select>
+      </div>
+      <div style="margin-bottom:24px;"><div class="sec-label">Заметки</div><input class="input-field" id="al-notes" placeholder="Офис на 20 растений..."></div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn-ghost" onclick="document.getElementById('add-lead-modal').remove()">Отмена</button>
+        <button class="btn-primary" style="flex:1;" onclick="saveLead()">Добавить →</button>
+      </div>
+    </div>
+  </div>`);
+}
+
+async function saveLead() {
+  const data={name:$('al-name').value,phone:$('al-phone').value,email:$('al-email').value,source:$('al-source').value,interested_plan:$('al-plan').value,notes:$('al-notes').value};
+  await apiCall('/api/agent/leads',{method:'POST',body:JSON.stringify(data)});
+  document.getElementById('add-lead-modal').remove();
+  agentLeads();
+}
+
+function editLeadModal(lead) {
+  const statuses = [{v:'new',l:'Новый'},{v:'contacted',l:'Контакт'},{v:'interested',l:'Интерес'},{v:'converted',l:'Клиент'},{v:'lost',l:'Потерян'}];
+  document.body.insertAdjacentHTML('beforeend',`
+  <div class="modal-bg" id="edit-lead-modal" onclick="if(event.target===this)this.remove()">
+    <div class="modal-box">
+      <h3 style="font-size:20px;font-weight:800;margin-bottom:24px;">✏️ ${lead.name}</h3>
+      <div style="margin-bottom:14px;"><div class="sec-label">Статус</div>
+        <select class="input-field" id="el-status">
+          ${statuses.map(s=>`<option value="${s.v}" ${lead.status===s.v?'selected':''}>${s.l}</option>`).join('')}
+        </select>
+      </div>
+      <div style="margin-bottom:24px;"><div class="sec-label">Заметки</div>
+        <textarea class="input-field" id="el-notes" rows="3" style="resize:none;">${lead.notes||''}</textarea>
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn-ghost" onclick="document.getElementById('edit-lead-modal').remove()">Отмена</button>
+        <button class="btn-primary" style="flex:1;" onclick="updateLead(${lead.id})">Сохранить →</button>
+      </div>
+    </div>
+  </div>`);
+}
+
+async function updateLead(id) {
+  const status = document.getElementById('el-status').value;
+  const notes = document.getElementById('el-notes').value;
+  await apiCall(`/api/agent/leads/${id}`,{method:'PUT',body:JSON.stringify({status,notes})});
+  document.getElementById('edit-lead-modal').remove();
+  agentLeads();
+}
+
+async function agentStats() {
+  const stats = await apiCall('/api/agent/stats');
+  const leads = await apiCall('/api/agent/leads');
+  const bySource = {};
+  (leads||[]).forEach(l=>{bySource[l.source||'other']=(bySource[l.source||'other']||0)+1;});
+  const html = `
+  ${topbar('Статистика','Ваши результаты')}
+  <div style="padding:32px;display:grid;gap:20px;">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">🎯</div><div style="font-size:32px;font-weight:900;color:#fbbf24;">${stats?.total||0}</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Всего лидов</div></div>
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">✅</div><div style="font-size:32px;font-weight:900;color:#4ade80;">${stats?.converted||0}</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Конвертировано</div></div>
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">📈</div><div style="font-size:32px;font-weight:900;color:#c4b5fd;">${stats?.conversion_rate||0}%</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Конверсия</div></div>
+    </div>
+    <div class="glass-card" style="padding:24px;">
+      <div class="sec-label">Лиды по статусам</div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:20px;">Воронка продаж</div>
+      ${Object.entries(stats?.by_status||{}).map(([s,n])=>`
+      <div style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+          <span>${{new:'Новые',contacted:'Контакт',interested:'Интерес',converted:'Клиенты',lost:'Потеряны'}[s]||s}</span>
+          <span style="font-weight:700;">${n}</span>
+        </div>
+        <div style="background:rgba(255,255,255,.06);border-radius:4px;height:6px;">
+          <div style="background:${s==='converted'?'#22c55e':s==='lost'?'#f87171':s==='interested'?'#8b5cf6':'#fbbf24'};height:100%;border-radius:4px;width:${Math.round(n/(stats?.total||1)*100)}%;transition:width .8s;"></div>
+        </div>
+      </div>`).join('')}
+    </div>
+    <div class="glass-card" style="padding:24px;">
+      <div class="sec-label">По источникам</div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:20px;">Откуда лиды</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
+        ${Object.entries(bySource).map(([src,n])=>`
+        <div style="background:rgba(255,255,255,.04);padding:16px;border-radius:12px;text-align:center;">
+          <div style="font-size:22px;margin-bottom:6px;">${{instagram:'📸',website:'🌐',referral:'🤝',cold_call:'📞',telegram:'✈️'}[src]||'📊'}</div>
+          <div style="font-size:18px;font-weight:800;color:#4ade80;">${n}</div>
+          <div style="font-size:12px;color:rgba(232,245,224,.4);">${{instagram:'Instagram',website:'Сайт',referral:'Рекомендации',cold_call:'Звонки',telegram:'Telegram'}[src]||src}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+// ─── MANAGER SECTIONS ──────────────────────────────────────────────────────
+async function managerAnalytics() {
+  const s = await apiCall('/api/manager/analytics');
+  const months = ['Янв','Фев','Мар','Апр','Май','Июн'];
+  const revData = [680,720,810,790,920,1050];
+  const html = `
+  ${topbar('Аналитика','Обзор бизнеса')}
+  <div style="padding:32px;display:grid;gap:20px;">
+    <!-- KPI row -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">👥</div><div style="font-size:32px;font-weight:900;color:#4ade80;">${s?.total_clients||0}</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Активных клиентов</div></div>
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">💰</div><div style="font-size:32px;font-weight:900;color:#fbbf24;">${s?Math.round(s.total_revenue/1000000)+'M':'—'}</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Выручка (сум)</div></div>
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">📅</div><div style="font-size:32px;font-weight:900;color:#93c5fd;">${s?.completed_visits||0}</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Визитов выполнено</div></div>
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">📊</div><div style="font-size:32px;font-weight:900;color:#c4b5fd;">${s?Math.round((s.converted_leads||0)/(s.total_leads||1)*100):'0'}%</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Конверсия лидов</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+      <!-- Revenue chart -->
+      <div class="glass-card" style="padding:24px;">
+        <div class="sec-label">Выручка по месяцам</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:24px;">Тыс. сум</div>
+        <div class="bar-wrap">
+          ${months.map((m,i)=>`<div style="display:flex;flex-direction:column;align-items:center;flex:1;">
+            <div class="bar" data-val="${revData[i]}К" style="width:100%;background:linear-gradient(to top,#22c55e,#4ade80);height:${revData[i]/10.5}px;opacity:${0.5+i*0.1};"></div>
+            <div class="bar-label">${m}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <!-- Team summary -->
+      <div class="glass-card" style="padding:24px;">
+        <div class="sec-label">Команда</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:20px;">Состав</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(34,197,94,.1);border-radius:10px;cursor:pointer;" onclick="loadSection('m-clients')">
+            <div style="display:flex;align-items:center;gap:10px;"><span>👥</span><span style="font-size:13px;">Клиенты</span></div>
+            <span style="font-size:20px;font-weight:800;color:#4ade80;">${s?.total_clients||0}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(59,130,246,.1);border-radius:10px;cursor:pointer;" onclick="loadSection('m-employees')">
+            <div style="display:flex;align-items:center;gap:10px;"><span>🌱</span><span style="font-size:13px;">Садовники</span></div>
+            <span style="font-size:20px;font-weight:800;color:#93c5fd;">${s?.total_employees||0}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(245,158,11,.1);border-radius:10px;cursor:pointer;" onclick="loadSection('m-agents')">
+            <div style="display:flex;align-items:center;gap:10px;"><span>🎯</span><span style="font-size:13px;">Агенты</span></div>
+            <span style="font-size:20px;font-weight:800;color:#fbbf24;">${s?.total_agents||0}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(139,92,246,.1);border-radius:10px;">
+            <div style="display:flex;align-items:center;gap:10px;"><span>🌿</span><span style="font-size:13px;">Растений в уходе</span></div>
+            <span style="font-size:20px;font-weight:800;color:#c4b5fd;">${s?.total_plants||0}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Second row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+      <div class="glass-card" style="padding:24px;">
+        <div class="sec-label">Подписки</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:20px;">По тарифам</div>
+        ${[['Лайт','light','#4ade80'],['Стандарт','standard','#93c5fd'],['Макс','max','#c4b5fd']].map(([name,key,color])=>`
+        <div style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;">${name}</span>
+          <div style="background:rgba(255,255,255,.06);border-radius:4px;height:6px;width:60%;margin:0 12px;">
+            <div style="background:${color};height:100%;border-radius:4px;width:${key==='standard'?70:key==='max'?40:30}%;"></div>
+          </div>
+          <span style="font-size:12px;color:${color};font-weight:700;">${key==='standard'?Math.round((s?.active_subscriptions||0)*.5):key==='max'?Math.round((s?.active_subscriptions||0)*.3):Math.round((s?.active_subscriptions||0)*.2)}</span>
+        </div>`).join('')}
+      </div>
+      <div class="glass-card" style="padding:24px;">
+        <div class="sec-label">Лиды</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:20px;">Воронка продаж</div>
+        <div style="text-align:center;padding:20px 0;">
+          <div style="font-size:48px;font-weight:900;color:#fbbf24;">${s?.total_leads||0}</div>
+          <div style="font-size:13px;color:rgba(232,245,224,.4);">всего лидов</div>
+          <div style="margin-top:16px;font-size:28px;font-weight:900;color:#4ade80;">${s?.converted_leads||0}</div>
+          <div style="font-size:13px;color:rgba(232,245,224,.4);">конвертировано в клиентов</div>
+          <button class="btn-ghost" style="margin-top:16px;" onclick="loadSection('m-agents')">Детали →</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+async function managerUsers(role) {
+  const users = await apiCall(`/api/manager/users?role=${role}`);
+  const roleNames = {client:'Клиенты',employee:'Садовники',agent:'Агенты'};
+  const planNames = {light:'Лайт',standard:'Стандарт',max:'Макс'};
+  const html = `
+  ${topbar(roleNames[role]||role,'Список')}
+  <div style="padding:32px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <div style="font-size:22px;font-weight:800;">${users?.length||0} записей</div>
+      <button class="btn-primary" onclick="loadSection('m-add-user')">+ Добавить</button>
+    </div>
+    <div class="glass-card" style="overflow:hidden;">
+      <table class="data-table">
+        <thead><tr>
+          <th>Имя</th>
+          <th>Контакты</th>
+          ${role==='client'?'<th>Тариф</th><th>Растений</th>':''}
+          ${role==='employee'?'<th>Визитов</th>':''}
+          ${role==='agent'?'<th>Лидов</th><th>Конверт.</th>':''}
+          <th>Статус</th>
+        </tr></thead>
+        <tbody>
+          ${(users||[]).map(u=>`<tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:32px;height:32px;background:${roleAvatarColors[role]};border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${u.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;">${u.name}</div>
+                  <div style="font-size:11px;color:rgba(232,245,224,.4);">${u.email}</div>
+                </div>
+              </div>
+            </td>
+            <td style="font-size:13px;color:rgba(232,245,224,.5);">${u.phone||'—'}</td>
+            ${role==='client'?`<td>${u.subscription?`<span class="badge badge-green">${planNames[u.subscription.plan]}</span>`:'<span class="badge badge-gray">—</span>'}</td><td>${u.plants_count||0}</td>`:''}
+            ${role==='employee'?`<td>${u.completed_visits||0}</td>`:''}
+            ${role==='agent'?`<td>${u.total_leads||0}</td><td><span class="badge badge-green">${u.converted||0}</span></td>`:''}
+            <td><span class="badge badge-green">Активен</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+async function managerVisits() {
+  const visits = await apiCall('/api/manager/visits');
+  const html = `
+  ${topbar('Визиты','Все визиты')}
+  <div style="padding:32px;">
+    <div class="glass-card" style="overflow:hidden;">
+      <table class="data-table">
+        <thead><tr><th>Клиент</th><th>Садовник</th><th>Дата</th><th>Статус</th><th>Работы</th></tr></thead>
+        <tbody>
+          ${(visits||[]).map(v=>`<tr>
+            <td style="font-size:13px;font-weight:600;">${v.client_name||'—'}</td>
+            <td style="font-size:13px;color:rgba(232,245,224,.5);">${v.employee_name||'—'}</td>
+            <td style="font-size:13px;">${fmtDateTime(v.scheduled_date)}</td>
+            <td><span class="badge ${v.status==='completed'?'badge-green':v.status==='cancelled'?'badge-red':'badge-blue'}">${statusLabel(v.status)}</span></td>
+            <td style="font-size:12px;color:rgba(232,245,224,.5);max-width:200px;overflow:hidden;text-overflow:ellipsis;">${v.work_done||'—'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+async function managerPayments() {
+  const payments = await apiCall('/api/manager/payments');
+  const total = (payments||[]).reduce((s,p)=>s+p.amount,0);
+  const html = `
+  ${topbar('Финансы','Платежи и выручка')}
+  <div style="padding:32px;display:grid;gap:20px;">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;">
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">💰</div><div style="font-size:28px;font-weight:900;color:#4ade80;">${(total/1000000).toFixed(1)}M</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Сум выручка</div></div>
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">📋</div><div style="font-size:32px;font-weight:900;color:#fbbf24;">${payments?.length||0}</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Транзакций</div></div>
+      <div class="stat-card-big"><div style="font-size:28px;margin-bottom:8px;">📈</div><div style="font-size:32px;font-weight:900;color:#93c5fd;">${payments?.length?Math.round(total/payments.length/1000)+'К':'—'}</div><div style="font-size:13px;color:rgba(232,245,224,.5);">Средний чек</div></div>
+    </div>
+    <div class="glass-card" style="overflow:hidden;">
+      <table class="data-table">
+        <thead><tr><th>Клиент</th><th>Сумма</th><th>Дата</th><th>Метод</th><th>Статус</th></tr></thead>
+        <tbody>
+          ${(payments||[]).map(p=>`<tr>
+            <td style="font-size:13px;font-weight:600;">${p.client_name||'—'}</td>
+            <td style="font-size:13px;font-weight:700;color:#4ade80;">${(p.amount/1000).toFixed(0)} 000 сум</td>
+            <td style="font-size:13px;">${fmtDate(p.created_at)}</td>
+            <td style="font-size:12px;color:rgba(232,245,224,.5);">${p.method||'—'}</td>
+            <td><span class="badge badge-green">Оплачено</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+function managerAddUser() {
+  const html = `
+  ${topbar('Добавить','Новый пользователь')}
+  <div style="padding:32px;max-width:560px;">
+    <div class="glass-card" style="padding:32px;">
+      <div style="margin-bottom:24px;">
+        <div class="sec-label">Роль</div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;" id="role-select">
+          <div class="role-btn selected" data-role="client" onclick="selectRole(this)">
+            <div style="font-size:20px;margin-bottom:4px;">👤</div>
+            <div style="font-size:13px;font-weight:600;">Клиент</div>
+          </div>
+          <div class="role-btn" data-role="employee" onclick="selectRole(this)">
+            <div style="font-size:20px;margin-bottom:4px;">🌱</div>
+            <div style="font-size:13px;font-weight:600;">Садовник</div>
+          </div>
+          <div class="role-btn" data-role="agent" onclick="selectRole(this)">
+            <div style="font-size:20px;margin-bottom:4px;">🎯</div>
+            <div style="font-size:13px;font-weight:600;">Агент</div>
+          </div>
+          <div class="role-btn" data-role="manager" onclick="selectRole(this)">
+            <div style="font-size:20px;margin-bottom:4px;">📊</div>
+            <div style="font-size:13px;font-weight:600;">Директор</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;gap:14px;">
+        <div><div class="sec-label">ФИО</div><input class="input-field" id="nu-name" placeholder="Имя Фамилия"></div>
+        <div><div class="sec-label">Email</div><input class="input-field" id="nu-email" placeholder="email@example.com"></div>
+        <div><div class="sec-label">Телефон</div><input class="input-field" id="nu-phone" placeholder="+998 90 123 45 67"></div>
+        <div><div class="sec-label">Пароль</div><input class="input-field" id="nu-pw" placeholder="Минимум 4 символа" value="1234"></div>
+        <div id="client-fields" style="display:grid;gap:14px;">
+          <div>
+            <div class="sec-label">Тариф (для клиента)</div>
+            <select class="input-field" id="nu-plan">
+              <option value="light">Лайт — 720 000 сум/мес</option>
+              <option value="standard" selected>Стандарт — 990 000 сум/мес</option>
+              <option value="max">Макс — 1 490 000 сум/мес</option>
+            </select>
+          </div>
+          <div><div class="sec-label">Адрес</div><input class="input-field" id="nu-addr" placeholder="Ташкент, ул. Навои 12"></div>
+        </div>
+        <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="createUser()">Создать аккаунт →</button>
+      </div>
+    </div>
+  </div>`;
+  setContent(html);
+}
+
+function selectRole(el) {
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  const cf = document.getElementById('client-fields');
+  if (cf) cf.style.display = el.dataset.role==='client' ? 'grid' : 'none';
+}
+
+async function createUser() {
+  const role = document.querySelector('.role-btn.selected')?.dataset.role || 'client';
+  const data = {
+    name: $('nu-name').value, email: $('nu-email').value,
+    phone: $('nu-phone').value, password: $('nu-pw').value, role,
+    plan: role==='client' ? $('nu-plan')?.value : undefined,
+    address: role==='client' ? $('nu-addr')?.value : undefined,
+  };
+  const result = await apiCall('/api/manager/users',{method:'POST',body:JSON.stringify(data)});
+  if (result) {
+    setContent(`${topbar('Готово!','')}
+    <div style="padding:32px;text-align:center;">
+      <div style="font-size:64px;margin-bottom:16px;">✅</div>
+      <div style="font-size:22px;font-weight:800;margin-bottom:8px;">${data.name} добавлен</div>
+      <div style="color:rgba(232,245,224,.5);margin-bottom:24px;">Роль: ${roleLabels[role]}</div>
+      <div style="display:flex;gap:12px;justify-content:center;">
+        <button class="btn-ghost" onclick="managerAddUser()">Добавить ещё</button>
+        <button class="btn-primary" onclick="loadSection('m-${role==='client'?'clients':role==='employee'?'employees':'agents'}')">Перейти к списку →</button>
+      </div>
+    </div>`);
+  }
+}
+
+// ─── Choose Plan Modal ────────────────────────────────────────────────────
+function choosePlanModal() {
+  document.body.insertAdjacentHTML('beforeend', `
+  <div class="modal-bg" id="plan-modal" onclick="if(event.target===this)this.remove()">
+    <div class="modal-box" style="max-width:680px;width:95vw;">
+      <h3 style="font-size:22px;font-weight:800;margin-bottom:6px;">🌿 Выберите тариф</h3>
+      <p style="font-size:13px;color:rgba(232,245,224,.5);margin-bottom:28px;">Первый месяц — скидка 20% при онлайн-оплате</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;">
+        ${[
+          {key:'light', name:'Лайт', price:'720 000', visits:'1 визит', plants:'до 5 растений', features:['Осмотр растений','Базовый полив','Консультация','Фотоотчёт'], color:'rgba(74,222,128,.15)', border:'rgba(74,222,128,.2)'},
+          {key:'standard', name:'Стандарт', price:'990 000', visits:'2 визита', plants:'до 15 растений', features:['Осмотр и диагностика','Полив и удобрение','Пересадка при необх.','Консультация 24/7','Фотоотчёт'], color:'rgba(34,197,94,.2)', border:'rgba(34,197,94,.5)', popular:true},
+          {key:'max', name:'Макс', price:'1 490 000', visits:'4 визита', plants:'без ограничений', features:['Полный уход','Пересадка включена','Лечение болезней','Персональный агроном','Приоритетный отчёт'], color:'rgba(139,92,246,.15)', border:'rgba(139,92,246,.3)'},
+        ].map(p => `
+        <div id="plan-card-${p.key}" onclick="selectPlanCard('${p.key}')" style="background:${p.color};border:2px solid ${p.border};border-radius:14px;padding:20px;cursor:pointer;transition:all .25s;position:relative;">
+          ${p.popular ? '<div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-size:10px;font-weight:700;padding:3px 12px;border-radius:50px;white-space:nowrap;">ПОПУЛЯРНЫЙ</div>' : ''}
+          <div style="font-size:13px;font-weight:800;color:#4ade80;margin-bottom:4px;">${p.name}</div>
+          <div style="font-size:22px;font-weight:900;margin-bottom:2px;">${p.price} <span style="font-size:12px;font-weight:400;color:rgba(232,245,224,.4);">сум/мес</span></div>
+          <div style="font-size:11px;color:rgba(232,245,224,.4);margin-bottom:14px;">${p.visits} · ${p.plants}</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${p.features.map(f=>`<div style="font-size:11px;color:rgba(232,245,224,.7);display:flex;align-items:center;gap:6px;"><span style="color:#4ade80;">✓</span>${f}</div>`).join('')}
+          </div>
+          <div id="plan-check-${p.key}" style="display:none;position:absolute;top:10px;right:10px;width:20px;height:20px;background:#22c55e;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:11px;">✓</div>
+        </div>`).join('')}
+      </div>
+      <div style="margin-bottom:20px;">
+        <div class="sec-label">Адрес для визитов</div>
+        <input class="input-field" id="plan-address" placeholder="Ташкент, ул. Навои 12, кв. 5">
+      </div>
+      <div style="display:flex;gap:12px;">
+        <button class="btn-ghost" onclick="document.getElementById('plan-modal').remove()">Отмена</button>
+        <button class="btn-primary" style="flex:1;" id="plan-submit-btn" onclick="submitPlan()" disabled style="opacity:.5;">Подключить →</button>
+      </div>
+    </div>
+  </div>`);
+  // Pre-select standard
+  selectPlanCard('standard');
+}
+
+let _selectedPlan = 'standard';
+function selectPlanCard(key) {
+  _selectedPlan = key;
+  ['light','standard','max'].forEach(k => {
+    const card = document.getElementById('plan-card-'+k);
+    const check = document.getElementById('plan-check-'+k);
+    if (!card) return;
+    card.style.transform = k === key ? 'scale(1.03)' : 'scale(1)';
+    card.style.boxShadow = k === key ? '0 0 0 2px #22c55e' : 'none';
+    if (check) check.style.display = k === key ? 'flex' : 'none';
+  });
+  const btn = document.getElementById('plan-submit-btn');
+  if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+}
+
+async function submitPlan() {
+  const address = document.getElementById('plan-address').value || '';
+  const plans = {light:720000, standard:990000, max:1490000};
+  const visits = {light:1, standard:2, max:4};
+  // Create subscription via manager endpoint (client self-subscribe)
+  const res = await fetch('/api/manager/users', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json', 'Authorization':'Bearer '+token},
+    body: JSON.stringify({
+      name: currentUser.name, email: currentUser.email+'_sub',
+      phone: currentUser.phone, role: 'client',
+      plan: _selectedPlan, address
+    })
+  });
+  // Simpler: patch existing user's subscription
+  const subRes = await fetch('/api/client/new-subscription', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json', 'Authorization':'Bearer '+token},
+    body: JSON.stringify({plan: _selectedPlan, address,
+      price: plans[_selectedPlan], visits_per_month: visits[_selectedPlan]})
+  });
+  document.getElementById('plan-modal').remove();
+  clientSubscription();
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────
+function $(id) { return document.getElementById(id); }
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('ru',{day:'numeric',month:'short'});
+}
+function fmtDateTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleDateString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+function fmtTime(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+}
+function daysAgo(iso) {
+  if (!iso) return '—';
+  return Math.floor((Date.now()-new Date(iso))/86400000);
+}
+function healthBadge(h) { return h==='good'?'badge-green':h==='needs_attention'?'badge-yellow':'badge-red'; }
+function healthLabel(h) { return h==='good'?'Здоров':h==='needs_attention'?'Нужен уход':'Критично'; }
+function statusLabel(s) { return {scheduled:'Запланирован',completed:'Выполнен',cancelled:'Отменён'}[s]||s; }
+function plantEmoji(s) {
+  if (!s) return '🌿';
+  const e = {monstera:'🌿','ficus':'🌳','phalaenopsis':'🌸','dypsis':'🌴','yucca':'🪴','aloe':'🌵'};
+  for (const [k,v] of Object.entries(e)) if (s.toLowerCase().includes(k)) return v;
+  return '🌱';
+}
+
+// ─── Boot ─────────────────────────────────────────────────────────────────
+if (token) { initApp(); }
+</script>
+</body>
+</html>
